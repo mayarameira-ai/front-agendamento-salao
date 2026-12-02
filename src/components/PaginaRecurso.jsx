@@ -174,7 +174,9 @@ function PaginaRecurso({
             {idEditando === null ? 'Novo registro' : `Editar ${recurso.singular}`}
           </h3>
         </header>
-        {recurso.id === 'agendamentos' &&
+        {!carregando &&
+          !erro &&
+          recurso.id === 'agendamentos' &&
           ['clientes', 'profissionais', 'servicos'].some(
             (nome) => (contexto[nome] ?? []).length === 0,
           ) && (

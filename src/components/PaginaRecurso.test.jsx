@@ -38,6 +38,25 @@ describe('PaginaRecurso', () => {
     expect(apiPatch).not.toHaveBeenCalled()
   })
 
+  it('orienta a cadastrar recursos relacionados antes dos agendamentos', () => {
+    render(
+      <PaginaRecurso
+        carregando={false}
+        contexto={{ clientes: [], profissionais: [], servicos: [] }}
+        erro=""
+        itens={[]}
+        recurso={recursos.agendamentos}
+        setItens={vi.fn()}
+      />,
+    )
+
+    expect(
+      screen.getByText(
+        'Cadastre clientes, profissionais e serviços antes de criar um agendamento.',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('cancela agendamento e atualiza o cartão com a resposta da API', async () => {
     const agendamento = {
       id: 8,
