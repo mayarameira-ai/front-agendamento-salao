@@ -1,10 +1,42 @@
 import { useEffect, useState } from 'react'
-import { apiGet } from './api.js'
+import { apiGet, apiPost } from './api.js'
 import './App.css'
 import Cartao from './components/Cartao.jsx'
 import Cabecalho, { abasRecursos } from './components/Cabecalho.jsx'
+import Formulario from './components/Formulario.jsx'
 import Lista from './components/Lista.jsx'
 import { formatarDuracao, formatarPreco } from './utils/formatar.js'
+
+const camposServico = [
+  {
+    nome: 'nome',
+    rotulo: 'Nome do serviço',
+    tipo: 'text',
+    obrigatorio: true,
+  },
+  {
+    nome: 'duracaoMinutos',
+    rotulo: 'Duração (minutos)',
+    tipo: 'number',
+    obrigatorio: true,
+    min: '1',
+    step: '1',
+  },
+  {
+    nome: 'preco',
+    rotulo: 'Preço (R$)',
+    tipo: 'number',
+    obrigatorio: true,
+    min: '0',
+    step: '0.01',
+  },
+]
+
+const servicoVazio = {
+  nome: '',
+  duracaoMinutos: '',
+  preco: '',
+}
 
 function extrairLista(resposta, recurso) {
   const itens = Array.isArray(resposta) ? resposta : resposta?.data
@@ -25,6 +57,10 @@ function App() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [tentativa, setTentativa] = useState(0)
+  const [novoServico, setNovoServico] = useState(servicoVazio)
+  const [enviando, setEnviando] = useState(false)
+  const [erroAcao, setErroAcao] = useState('')
+  const [sucessoAcao, setSucessoAcao] = useState('')
   const recursoAtivo = abasRecursos.find((aba) => aba.id === abaAtiva)
 
   useEffect(() => {
@@ -87,6 +123,34 @@ function App() {
     return () => controller.abort()
   }, [tentativa])
 
+  async function cadastrarServico(event) {
+    event.preventDefault()
+    setErroAcao('')
+    setSucessoAcao('')
+    setEnviando(true)
+
+    try {
+      const criado = await apiPost('/servicos', {
+        nome: novoServico.nome.trim(),
+        duracaoMinutos: Number(novoServico.duracaoMinutos),
+        preco: Number(novoServico.preco),
+      })
+
+      setServicos((itensAtuais) => [...itensAtuais, criado])
+      setErro('')
+      setNovoServico({ ...servicoVazio })
+      setSucessoAcao('Serviço cadastrado com sucesso.')
+    } catch (erroCadastro) {
+      setErroAcao(
+        erroCadastro instanceof Error
+          ? erroCadastro.message
+          : 'Não foi possível cadastrar o serviço.',
+      )
+    } finally {
+      setEnviando(false)
+    }
+  }
+
   return (
     <>
       <Cabecalho abaAtiva={abaAtiva} onSelecionarAba={setAbaAtiva} />
@@ -107,9 +171,33 @@ function App() {
                 Novo registro
               </h3>
             </header>
-            <div className="painel__estado" role="status">
-              <p>O formulário de {recursoAtivo.singular} será exibido aqui.</p>
-            </div>
+            {abaAtiva === 'servicos' ? (
+              <Formulario
+                ariaLabel="Cadastro de serviço"
+                campos={camposServico}
+                desabilitado={carregando}
+                enviando={enviando}
+                erro={erroAcao}
+                mensagemSucesso={sucessoAcao}
+                onChange={(campo, valor) => {
+                  setNovoServico((valoresAtuais) => ({
+                    ...valoresAtuais,
+                    [campo]: valor,
+                  }))
+                  setErroAcao('')
+                  setSucessoAcao('')
+                }}
+                onSubmit={cadastrarServico}
+                textoBotao="Cadastrar serviço"
+                valores={novoServico}
+              />
+            ) : (
+              <div className="painel__estado" role="status">
+                <p>
+                  O formulário de {recursoAtivo.singular} será exibido aqui.
+                </p>
+              </div>
+            )}
           </section>
 
           <section className="painel" aria-labelledby="titulo-lista">

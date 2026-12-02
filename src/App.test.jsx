@@ -1,15 +1,17 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiGet } from './api.js'
+import { apiGet, apiPost } from './api.js'
 import App from './App.jsx'
 
 vi.mock('./api.js', () => ({
   apiGet: vi.fn(),
+  apiPost: vi.fn(),
 }))
 
 describe('carga inicial do App', () => {
   beforeEach(() => {
     apiGet.mockReset()
+    apiPost.mockReset()
   })
 
   it('carrega os quatro recursos em paralelo com o mesmo signal', async () => {
@@ -59,5 +61,41 @@ describe('carga inicial do App', () => {
       await screen.findByText('Nenhum serviço cadastrado ainda.'),
     ).toBeInTheDocument()
     expect(apiGet).toHaveBeenCalledTimes(8)
+  })
+
+  it('cadastra serviço via POST e atualiza a lista sem novo GET', async () => {
+    apiGet.mockResolvedValue([])
+    apiPost.mockResolvedValue({
+      id: 8,
+      nome: 'Corte retornado pela API',
+      duracaoMinutos: 60,
+      preco: 80,
+    })
+
+    render(<App />)
+
+    await screen.findByText('Nenhum serviço cadastrado ainda.')
+    fireEvent.change(screen.getByLabelText('Nome do serviço'), {
+      target: { value: 'Corte' },
+    })
+    fireEvent.change(screen.getByLabelText('Duração (minutos)'), {
+      target: { value: '60' },
+    })
+    fireEvent.change(screen.getByLabelText('Preço (R$)'), {
+      target: { value: '80' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar serviço' }))
+
+    expect(await screen.findByText('Corte retornado pela API')).toBeInTheDocument()
+    expect(apiPost).toHaveBeenCalledWith('/servicos', {
+      nome: 'Corte',
+      duracaoMinutos: 60,
+      preco: 80,
+    })
+    expect(apiGet).toHaveBeenCalledTimes(4)
+    expect(screen.getByLabelText('Nome do serviço')).toHaveValue('')
+    expect(
+      screen.getByText('Serviço cadastrado com sucesso.'),
+    ).toBeInTheDocument()
   })
 })
