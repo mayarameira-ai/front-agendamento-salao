@@ -107,6 +107,31 @@ describe('carga inicial do App', () => {
     ).toBeInTheDocument()
   })
 
+  it('exibe o erro do POST sem alterar a lista', async () => {
+    apiGet.mockResolvedValue([])
+    apiPost.mockRejectedValue(new Error('Falha ao cadastrar serviço'))
+
+    render(<App />)
+
+    await screen.findByText('Nenhum serviço cadastrado ainda.')
+    fireEvent.change(screen.getByLabelText('Nome do serviço'), {
+      target: { value: 'Corte' },
+    })
+    fireEvent.change(screen.getByLabelText('Duração (minutos)'), {
+      target: { value: '60' },
+    })
+    fireEvent.change(screen.getByLabelText('Preço (R$)'), {
+      target: { value: '80' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar serviço' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Falha ao cadastrar serviço',
+    )
+    expect(screen.getByText('Nenhum serviço cadastrado ainda.')).toBeInTheDocument()
+    expect(apiGet).toHaveBeenCalledTimes(4)
+  })
+
   it('edita serviço via PUT e atualiza a lista com o objeto retornado', async () => {
     const servicoOriginal = {
       id: 4,

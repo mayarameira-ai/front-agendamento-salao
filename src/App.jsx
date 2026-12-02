@@ -60,6 +60,8 @@ function App() {
   const [novoServico, setNovoServico] = useState(servicoVazio)
   const [idEditando, setIdEditando] = useState(null)
   const [enviando, setEnviando] = useState(false)
+  const [erroCadastro, setErroCadastro] = useState('')
+  const [sucessoCadastro, setSucessoCadastro] = useState('')
   const [erroAcao, setErroAcao] = useState('')
   const [sucessoAcao, setSucessoAcao] = useState('')
   const [excluindoId, setExcluindoId] = useState(null)
@@ -132,6 +134,8 @@ function App() {
       duracaoMinutos: String(servico.duracaoMinutos ?? ''),
       preco: String(servico.preco ?? ''),
     })
+    setErroCadastro('')
+    setSucessoCadastro('')
     setErroAcao('')
     setSucessoAcao('')
   }
@@ -139,12 +143,14 @@ function App() {
   function cancelarEdicaoServico() {
     setIdEditando(null)
     setNovoServico({ ...servicoVazio })
-    setErroAcao('')
-    setSucessoAcao('')
+    setErroCadastro('')
+    setSucessoCadastro('')
   }
 
   async function salvarServico(event) {
     event.preventDefault()
+    setErroCadastro('')
+    setSucessoCadastro('')
     setErroAcao('')
     setSucessoAcao('')
     setEnviando(true)
@@ -159,7 +165,7 @@ function App() {
       if (idEditando === null) {
         const criado = await apiPost('/servicos', dadosServico)
         setServicos((itensAtuais) => [...itensAtuais, criado])
-        setSucessoAcao('Serviço cadastrado com sucesso.')
+        setSucessoCadastro('Serviço cadastrado com sucesso.')
       } else {
         const atualizado = await apiPut(
           `/servicos/${idEditando}`,
@@ -170,16 +176,15 @@ function App() {
             servico.id === atualizado.id ? atualizado : servico,
           ),
         )
-        setSucessoAcao('Serviço atualizado com sucesso.')
+        setSucessoCadastro('Serviço atualizado com sucesso.')
       }
 
-      setErro('')
       setNovoServico({ ...servicoVazio })
       setIdEditando(null)
-    } catch (erroCadastro) {
-      setErroAcao(
-        erroCadastro instanceof Error
-          ? erroCadastro.message
+    } catch (erroAoSalvar) {
+      setErroCadastro(
+        erroAoSalvar instanceof Error
+          ? erroAoSalvar.message
           : 'Não foi possível salvar o serviço.',
       )
     } finally {
@@ -243,17 +248,19 @@ function App() {
                 campos={camposServico}
                 desabilitado={carregando}
                 enviando={enviando}
-                modoEdicao={idEditando !== null}
+                erro={erroCadastro}
+                mensagemSucesso={sucessoCadastro}
                 onChange={(campo, valor) => {
                   setNovoServico((valoresAtuais) => ({
                     ...valoresAtuais,
                     [campo]: valor,
                   }))
-                  setErroAcao('')
-                  setSucessoAcao('')
+                  setErroCadastro('')
+                  setSucessoCadastro('')
                 }}
                 onCancelarEdicao={cancelarEdicaoServico}
                 onSubmit={salvarServico}
+                modoEdicao={idEditando !== null}
                 textoBotao={
                   idEditando === null
                     ? 'Cadastrar serviço'
@@ -263,9 +270,7 @@ function App() {
               />
             ) : (
               <div className="painel__estado" role="status">
-                <p>
-                  O formulário de {recursoAtivo.singular} será exibido aqui.
-                </p>
+                <p>O formulário de {recursoAtivo.singular} será exibido aqui.</p>
               </div>
             )}
           </section>
@@ -309,7 +314,9 @@ function App() {
                             valor: formatarPreco(servico.preco),
                           },
                         ]}
-                        desabilitado={enviando || excluindoId !== null}
+                        desabilitado={
+                          enviando || excluindoId !== null
+                        }
                         excluindo={excluindoId === servico.id}
                         key={servico.id}
                         onEditar={() => iniciarEdicaoServico(servico)}
