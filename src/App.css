@@ -157,6 +157,78 @@
   max-width: 25rem;
 }
 
+.lista-cartoes {
+  display: grid;
+  gap: 0.875rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.cartao {
+  background: #fffaf9;
+  border: 1px solid #f0dfda;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.cartao__titulo {
+  color: #3d2527;
+  font-size: 1rem;
+  margin: 0 0 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.cartao__campos {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.cartao__campo dt {
+  color: #78676a;
+  font-size: 0.8rem;
+}
+
+.cartao__campo dd {
+  color: #3d2527;
+  font-weight: 700;
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.lista-mensagem {
+  color: #78676a;
+  margin: 0;
+}
+
+.lista-erro {
+  color: #8d2938;
+}
+
+.lista-erro p {
+  margin: 0 0 0.75rem;
+}
+
+.lista-erro button {
+  background: #8d3c4c;
+  border: 0;
+  border-radius: 0.6rem;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+}
+
+.lista-erro button:hover {
+  background: #71303d;
+}
+
+.lista-erro button:focus-visible {
+  outline: 3px solid #ba7580;
+  outline-offset: 2px;
+}
+
 @media (max-width: 760px) {
   .cabecalho__conteudo {
     align-items: stretch;

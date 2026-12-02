@@ -1,10 +1,91 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { apiGet } from './api.js'
 import './App.css'
+import Cartao from './components/Cartao.jsx'
 import Cabecalho, { abasRecursos } from './components/Cabecalho.jsx'
+import Lista from './components/Lista.jsx'
+import { formatarDuracao, formatarPreco } from './utils/formatar.js'
+
+function extrairLista(resposta, recurso) {
+  const itens = Array.isArray(resposta) ? resposta : resposta?.data
+
+  if (!Array.isArray(itens)) {
+    throw new Error(`A API retornou uma lista inválida de ${recurso}.`)
+  }
+
+  return itens
+}
 
 function App() {
   const [abaAtiva, setAbaAtiva] = useState('servicos')
+  const [servicos, setServicos] = useState([])
+  const [profissionais, setProfissionais] = useState([])
+  const [clientes, setClientes] = useState([])
+  const [agendamentos, setAgendamentos] = useState([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState('')
+  const [tentativa, setTentativa] = useState(0)
   const recursoAtivo = abasRecursos.find((aba) => aba.id === abaAtiva)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function carregarRecursos() {
+      setCarregando(true)
+      setErro('')
+
+      try {
+        const [
+          respostaServicos,
+          respostaProfissionais,
+          respostaClientes,
+          respostaAgendamentos,
+        ] = await Promise.all([
+          apiGet('/servicos', { signal: controller.signal }),
+          apiGet('/profissionais', { signal: controller.signal }),
+          apiGet('/clientes', { signal: controller.signal }),
+          apiGet('/agendamentos', { signal: controller.signal }),
+        ])
+
+        const listaServicos = extrairLista(respostaServicos, 'serviços')
+        const listaProfissionais = extrairLista(
+          respostaProfissionais,
+          'profissionais',
+        )
+        const listaClientes = extrairLista(respostaClientes, 'clientes')
+        const listaAgendamentos = extrairLista(
+          respostaAgendamentos,
+          'agendamentos',
+        )
+
+        if (!controller.signal.aborted) {
+          setServicos(listaServicos)
+          setProfissionais(listaProfissionais)
+          setClientes(listaClientes)
+          setAgendamentos(listaAgendamentos)
+        }
+      } catch (erroCarregamento) {
+        if (
+          erroCarregamento?.name !== 'AbortError' &&
+          !controller.signal.aborted
+        ) {
+          setErro(
+            erroCarregamento instanceof Error
+              ? erroCarregamento.message
+              : 'Ocorreu um erro inesperado ao carregar os dados.',
+          )
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCarregando(false)
+        }
+      }
+    }
+
+    carregarRecursos()
+
+    return () => controller.abort()
+  }, [tentativa])
 
   return (
     <>
@@ -27,9 +108,7 @@ function App() {
               </h3>
             </header>
             <div className="painel__estado" role="status">
-              <p>
-                O formulário de {recursoAtivo.singular} será exibido aqui.
-              </p>
+              <p>O formulário de {recursoAtivo.singular} será exibido aqui.</p>
             </div>
           </section>
 
@@ -40,12 +119,41 @@ function App() {
                 {recursoAtivo.titulo} cadastrados
               </h3>
             </header>
-            <div className="painel__estado" role="status">
-              <p>
-                A lista de {recursoAtivo.titulo.toLowerCase()} será exibida
-                aqui.
-              </p>
-            </div>
+            {abaAtiva === 'servicos' ? (
+              <Lista
+                carregando={carregando}
+                erro={erro}
+                itens={servicos}
+                mensagemVazia="Nenhum serviço cadastrado ainda."
+                onTentarNovamente={() => setTentativa((valor) => valor + 1)}
+              >
+                <div className="lista-cartoes">
+                  {servicos.map((servico) => (
+                    <Cartao
+                      campos={[
+                        {
+                          rotulo: 'Duração',
+                          valor: formatarDuracao(servico.duracaoMinutos),
+                        },
+                        {
+                          rotulo: 'Preço',
+                          valor: formatarPreco(servico.preco),
+                        },
+                      ]}
+                      key={servico.id}
+                      titulo={servico.nome}
+                    />
+                  ))}
+                </div>
+              </Lista>
+            ) : (
+              <div className="painel__estado" role="status">
+                <p>
+                  A lista de {recursoAtivo.titulo.toLowerCase()} será exibida
+                  aqui.
+                </p>
+              </div>
+            )}
           </section>
         </div>
       </main>
