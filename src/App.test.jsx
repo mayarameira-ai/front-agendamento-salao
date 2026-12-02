@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from './api.js'
 import App from './App.jsx'
@@ -18,6 +18,192 @@ describe('carga inicial do App', () => {
     apiDelete.mockReset()
     apiPost.mockReset()
     apiPut.mockReset()
+  })
+
+  describe.each([
+    {
+      aba: 'Profissionais',
+      rota: '/profissionais',
+      inicial: { id: 21, nome: 'Ana Original', especialidade: 'Cabeleireira' },
+      atualizado: { nome: 'Ana Editada', especialidade: 'Colorista' },
+      criado: { id: 22, nome: 'Bia Criada', especialidade: 'Manicure' },
+      valoresEdicao: [
+        ['Nome', 'Ana Editada'],
+        ['Especialidade', 'Colorista'],
+      ],
+      valoresCadastro: [
+        ['Nome', 'Bia Criada'],
+        ['Especialidade', 'Manicure'],
+      ],
+      campoTitulo: 'Bia Criada',
+    },
+    {
+      aba: 'Clientes',
+      rota: '/clientes',
+      inicial: {
+        id: 31,
+        nome: 'Caio Original',
+        telefone: '67999999999',
+        email: 'caio@example.com',
+      },
+      atualizado: {
+        nome: 'Caio Editado',
+        telefone: '67988888888',
+        email: 'caio.editado@example.com',
+      },
+      criado: {
+        id: 32,
+        nome: 'Dora Criada',
+        telefone: '67977777777',
+        email: 'dora@example.com',
+      },
+      valoresEdicao: [
+        ['Nome', 'Caio Editado'],
+        ['Telefone', '67988888888'],
+        ['E-mail', 'caio.editado@example.com'],
+      ],
+      valoresCadastro: [
+        ['Nome', 'Dora Criada'],
+        ['Telefone', '67977777777'],
+        ['E-mail', 'dora@example.com'],
+      ],
+      campoTitulo: 'Dora Criada',
+    },
+    {
+      aba: 'Agendamentos',
+      rota: '/agendamentos',
+      inicial: {
+        id: 41,
+        clienteId: 31,
+        profissionalId: 21,
+        servicoId: 11,
+        inicio: '2027-01-20T14:00:00-04:00',
+        status: 'agendado',
+      },
+      atualizado: {
+        clienteId: 32,
+        profissionalId: 22,
+        servicoId: 12,
+        inicio: '2027-01-21T14:00:00-04:00',
+      },
+      criado: {
+        id: 42,
+        clienteId: 31,
+        profissionalId: 21,
+        servicoId: 11,
+        inicio: '2027-01-22T14:00:00-04:00',
+        status: 'agendado',
+      },
+      valoresEdicao: [
+        ['Cliente', '32'],
+        ['Profissional', '22'],
+        ['Serviço', '12'],
+        ['Data e horário', '2027-01-21T14:00'],
+      ],
+      valoresCadastro: [
+        ['Cliente', '31'],
+        ['Profissional', '21'],
+        ['Serviço', '11'],
+        ['Data e horário', '2027-01-22T14:00'],
+      ],
+      campoTitulo: 'Ana Original',
+    },
+  ])('CRUD de $aba', (caso) => {
+    beforeEach(() => {
+      apiGet.mockReset()
+      apiDelete.mockReset()
+      apiPost.mockReset()
+      apiPut.mockReset()
+      apiPatch.mockReset()
+      apiGet.mockImplementation((rota) => {
+        const listas = {
+          '/clientes': [
+            {
+              id: 31,
+              nome: 'Caio Original',
+              telefone: '67999999999',
+              email: 'caio@example.com',
+            },
+            {
+              id: 32,
+              nome: 'Dora Criada',
+              telefone: '67977777777',
+              email: 'dora@example.com',
+            },
+          ],
+          '/profissionais': [
+            { id: 21, nome: 'Ana Original', especialidade: 'Cabeleireira' },
+            { id: 22, nome: 'Bia Criada', especialidade: 'Manicure' },
+          ],
+          '/servicos': [
+            { id: 11, nome: 'Corte', duracaoMinutos: 60, preco: 80 },
+            { id: 12, nome: 'Coloração', duracaoMinutos: 90, preco: 120 },
+          ],
+          '/agendamentos': [],
+        }
+        listas[caso.rota] = [caso.inicial]
+        return Promise.resolve(listas[rota] ?? [])
+      })
+      apiPut.mockImplementation((_rota, dados) =>
+        Promise.resolve({ ...dados, id: 999 }),
+      )
+      apiPost.mockImplementation((_rota, dados) =>
+        Promise.resolve({ ...dados, id: caso.criado.id }),
+      )
+      apiDelete.mockResolvedValue(null)
+      vi.spyOn(window, 'confirm').mockReturnValue(true)
+    })
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('cadastra, edita e exclui sem recarregar a lista', async () => {
+      render(<App />)
+      await screen.findByText('Corte')
+      fireEvent.click(screen.getByRole('button', { name: caso.aba }))
+      await screen.findByRole('article')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Editar' }))
+      for (const [rotulo, valor] of caso.valoresEdicao) {
+        fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } })
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+      const singular =
+        caso.aba === 'Agendamentos'
+          ? 'Agendamento'
+          : caso.aba === 'Clientes'
+            ? 'Cliente'
+            : 'Profissional'
+      await screen.findByText(`${singular} atualizado com sucesso.`)
+      expect(apiPut).toHaveBeenCalledWith(
+        `${caso.rota}/${caso.inicial.id}`,
+        expect.any(Object),
+      )
+
+      for (const [rotulo, valor] of caso.valoresCadastro) {
+        fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } })
+      }
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: `Cadastrar ${singular.toLowerCase()}`,
+        }),
+      )
+      await screen.findByText(`${singular} cadastrado com sucesso.`)
+      expect(screen.getAllByRole('article')).toHaveLength(2)
+      expect(apiPost).toHaveBeenCalledWith(caso.rota, expect.any(Object))
+
+      const cartoes = screen.getAllByRole('article')
+      fireEvent.click(
+        within(cartoes[cartoes.length - 1]).getByRole('button', {
+          name: 'Excluir',
+        }),
+      )
+      await screen.findByText(`${singular} excluído com sucesso.`)
+      expect(screen.getAllByRole('article')).toHaveLength(1)
+      expect(apiDelete).toHaveBeenCalledWith(`${caso.rota}/${caso.criado.id}`)
+      expect(apiGet).toHaveBeenCalledTimes(4)
+    })
   })
 
   afterEach(() => {
