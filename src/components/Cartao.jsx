@@ -1,4 +1,11 @@
-function Cartao({ titulo, campos, onExcluir, desabilitado = false }) {
+function Cartao({
+  titulo,
+  campos,
+  onEditar,
+  onExcluir,
+  desabilitado = false,
+  excluindo = false,
+}) {
   return (
     <article className="cartao">
       <h4 className="cartao__titulo">{titulo}</h4>
@@ -10,16 +17,28 @@ function Cartao({ titulo, campos, onExcluir, desabilitado = false }) {
           </div>
         ))}
       </dl>
-      {onExcluir && (
+      {(onEditar || onExcluir) && (
         <div className="cartao__acoes">
-          <button
-            className="cartao__botao"
-            disabled={desabilitado}
-            onClick={onExcluir}
-            type="button"
-          >
-            {desabilitado ? 'Excluindo...' : 'Excluir'}
-          </button>
+          {onEditar && (
+            <button
+              className="cartao__botao"
+              disabled={desabilitado}
+              onClick={onEditar}
+              type="button"
+            >
+              Editar
+            </button>
+          )}
+          {onExcluir && (
+            <button
+              className="cartao__botao"
+              disabled={desabilitado}
+              onClick={onExcluir}
+              type="button"
+            >
+              {excluindo ? 'Excluindo...' : 'Excluir'}
+            </button>
+          )}
         </div>
       )}
     </article>
