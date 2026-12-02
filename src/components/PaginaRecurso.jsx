@@ -105,33 +105,6 @@ function PaginaRecurso({
       return
     }
 
-    async function cancelar(item) {
-      setErroAcao('')
-      setSucessoAcao('')
-      setCancelandoId(item.id)
-
-      try {
-        const atualizado = await apiPatch(
-          `${recurso.rota}/${item.id}/cancelar`,
-          {},
-        )
-        setItens((itensAtuais) =>
-          itensAtuais.map((itemAtual) =>
-            itemAtual.id === item.id ? atualizado : itemAtual,
-          ),
-        )
-        setSucessoAcao('Agendamento cancelado com sucesso.')
-      } catch (erroCancelamento) {
-        setErroAcao(
-          erroCancelamento instanceof Error
-            ? erroCancelamento.message
-            : 'Não foi possível cancelar o agendamento.',
-        )
-      } finally {
-        setCancelandoId(null)
-      }
-    }
-
     setErroAcao('')
     setSucessoAcao('')
     setExcluindoId(item.id)
@@ -150,6 +123,33 @@ function PaginaRecurso({
       )
     } finally {
       setExcluindoId(null)
+    }
+  }
+
+  async function cancelar(item) {
+    setErroAcao('')
+    setSucessoAcao('')
+    setCancelandoId(item.id)
+
+    try {
+      const atualizado = await apiPatch(
+        `${recurso.rota}/${item.id}/cancelar`,
+        {},
+      )
+      setItens((itensAtuais) =>
+        itensAtuais.map((itemAtual) =>
+          itemAtual.id === item.id ? atualizado : itemAtual,
+        ),
+      )
+      setSucessoAcao('Agendamento cancelado com sucesso.')
+    } catch (erroCancelamento) {
+      setErroAcao(
+        erroCancelamento instanceof Error
+          ? erroCancelamento.message
+          : 'Não foi possível cancelar o agendamento.',
+      )
+    } finally {
+      setCancelandoId(null)
     }
   }
 
