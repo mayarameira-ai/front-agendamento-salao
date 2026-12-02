@@ -162,6 +162,12 @@
   gap: 1rem;
 }
 
+.formulario__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
 .formulario fieldset {
   border: 0;
   display: grid;
@@ -253,6 +259,15 @@
   opacity: 0.65;
 }
 
+.formulario__botao--secundario {
+  background: #f7e9e6;
+  color: #763342;
+}
+
+.formulario__botao--secundario:hover:not(:disabled) {
+  background: #ecd4cf;
+}
+
 .lista-cartoes {
   display: grid;
   gap: 0.875rem;
@@ -290,6 +305,32 @@
   font-weight: 700;
   margin: 0.2rem 0 0;
   overflow-wrap: anywhere;
+}
+
+.cartao__acoes {
+  border-top: 1px solid #f0dfda;
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+}
+
+.cartao__botao {
+  background: transparent;
+  border: 1px solid #d9c4bf;
+  border-radius: 0.5rem;
+  color: #763342;
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+}
+
+.cartao__botao:hover {
+  background: #f7e9e6;
+}
+
+.cartao__botao:focus-visible {
+  outline: 3px solid #ba7580;
+  outline-offset: 2px;
 }
 
 .lista-mensagem {

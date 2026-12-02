@@ -1,17 +1,19 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiGet, apiPost } from './api.js'
+import { apiGet, apiPost, apiPut } from './api.js'
 import App from './App.jsx'
 
 vi.mock('./api.js', () => ({
   apiGet: vi.fn(),
   apiPost: vi.fn(),
+  apiPut: vi.fn(),
 }))
 
 describe('carga inicial do App', () => {
   beforeEach(() => {
     apiGet.mockReset()
     apiPost.mockReset()
+    apiPut.mockReset()
   })
 
   it('carrega os quatro recursos em paralelo com o mesmo signal', async () => {
@@ -97,5 +99,75 @@ describe('carga inicial do App', () => {
     expect(
       screen.getByText('Serviço cadastrado com sucesso.'),
     ).toBeInTheDocument()
+  })
+
+  it('edita serviço via PUT e atualiza a lista com o objeto retornado', async () => {
+    const servicoOriginal = {
+      id: 4,
+      nome: 'Corte original',
+      duracaoMinutos: 30,
+      preco: 50,
+    }
+    const servicoAtualizado = {
+      ...servicoOriginal,
+      nome: 'Corte atualizado',
+      duracaoMinutos: 60,
+      preco: 75,
+    }
+
+    apiGet.mockImplementation((caminho) =>
+      Promise.resolve(caminho === '/servicos' ? [servicoOriginal] : []),
+    )
+    apiPut.mockResolvedValue(servicoAtualizado)
+
+    render(<App />)
+
+    await screen.findByText('Corte original')
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }))
+    expect(screen.getByLabelText('Nome do serviço')).toHaveValue(
+      'Corte original',
+    )
+
+    fireEvent.change(screen.getByLabelText('Nome do serviço'), {
+      target: { value: 'Corte atualizado' },
+    })
+    fireEvent.change(screen.getByLabelText('Duração (minutos)'), {
+      target: { value: '60' },
+    })
+    fireEvent.change(screen.getByLabelText('Preço (R$)'), {
+      target: { value: '75' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+
+    expect(await screen.findByText('Corte atualizado')).toBeInTheDocument()
+    expect(apiPut).toHaveBeenCalledWith('/servicos/4', {
+      nome: 'Corte atualizado',
+      duracaoMinutos: 60,
+      preco: 75,
+    })
+    expect(apiGet).toHaveBeenCalledTimes(4)
+    expect(screen.getByLabelText('Nome do serviço')).toHaveValue('')
+  })
+
+  it('cancela edição e volta ao formulário de cadastro', async () => {
+    apiGet.mockImplementation((caminho) =>
+      Promise.resolve(
+        caminho === '/servicos'
+          ? [{ id: 4, nome: 'Corte', duracaoMinutos: 30, preco: 50 }]
+          : [],
+      ),
+    )
+
+    render(<App />)
+
+    await screen.findByText('Corte')
+    fireEvent.click(screen.getByRole('button', { name: 'Editar' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar edição' }))
+
+    expect(screen.getByLabelText('Nome do serviço')).toHaveValue('')
+    expect(
+      screen.getByRole('button', { name: 'Cadastrar serviço' }),
+    ).toBeInTheDocument()
+    expect(apiPut).not.toHaveBeenCalled()
   })
 })

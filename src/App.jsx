@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { apiGet, apiPost } from './api.js'
+import { apiGet, apiPost, apiPut } from './api.js'
 import './App.css'
 import Cartao from './components/Cartao.jsx'
 import Cabecalho, { abasRecursos } from './components/Cabecalho.jsx'
@@ -58,6 +58,7 @@ function App() {
   const [erro, setErro] = useState('')
   const [tentativa, setTentativa] = useState(0)
   const [novoServico, setNovoServico] = useState(servicoVazio)
+  const [idEditando, setIdEditando] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [erroAcao, setErroAcao] = useState('')
   const [sucessoAcao, setSucessoAcao] = useState('')
@@ -123,23 +124,57 @@ function App() {
     return () => controller.abort()
   }, [tentativa])
 
-  async function cadastrarServico(event) {
+  function iniciarEdicaoServico(servico) {
+    setIdEditando(servico.id)
+    setNovoServico({
+      nome: servico.nome ?? '',
+      duracaoMinutos: String(servico.duracaoMinutos ?? ''),
+      preco: String(servico.preco ?? ''),
+    })
+    setErroAcao('')
+    setSucessoAcao('')
+  }
+
+  function cancelarEdicaoServico() {
+    setIdEditando(null)
+    setNovoServico({ ...servicoVazio })
+    setErroAcao('')
+    setSucessoAcao('')
+  }
+
+  async function salvarServico(event) {
     event.preventDefault()
     setErroAcao('')
     setSucessoAcao('')
     setEnviando(true)
 
     try {
-      const criado = await apiPost('/servicos', {
+      const dadosServico = {
         nome: novoServico.nome.trim(),
         duracaoMinutos: Number(novoServico.duracaoMinutos),
         preco: Number(novoServico.preco),
-      })
+      }
 
-      setServicos((itensAtuais) => [...itensAtuais, criado])
+      if (idEditando === null) {
+        const criado = await apiPost('/servicos', dadosServico)
+        setServicos((itensAtuais) => [...itensAtuais, criado])
+        setSucessoAcao('Serviço cadastrado com sucesso.')
+      } else {
+        const atualizado = await apiPut(
+          `/servicos/${idEditando}`,
+          dadosServico,
+        )
+        setServicos((itensAtuais) =>
+          itensAtuais.map((servico) =>
+            servico.id === atualizado.id ? atualizado : servico,
+          ),
+        )
+        setSucessoAcao('Serviço atualizado com sucesso.')
+      }
+
       setErro('')
       setNovoServico({ ...servicoVazio })
-      setSucessoAcao('Serviço cadastrado com sucesso.')
+      setIdEditando(null)
     } catch (erroCadastro) {
       setErroAcao(
         erroCadastro instanceof Error
@@ -168,17 +203,22 @@ function App() {
             <header className="painel__cabecalho">
               <p className="painel__rotulo">Cadastro</p>
               <h3 className="painel__titulo" id="titulo-formulario">
-                Novo registro
+                {idEditando === null ? 'Novo registro' : 'Editar serviço'}
               </h3>
             </header>
             {abaAtiva === 'servicos' ? (
               <Formulario
-                ariaLabel="Cadastro de serviço"
+                ariaLabel={
+                  idEditando === null
+                    ? 'Cadastro de serviço'
+                    : 'Edição de serviço'
+                }
                 campos={camposServico}
                 desabilitado={carregando}
                 enviando={enviando}
                 erro={erroAcao}
                 mensagemSucesso={sucessoAcao}
+                modoEdicao={idEditando !== null}
                 onChange={(campo, valor) => {
                   setNovoServico((valoresAtuais) => ({
                     ...valoresAtuais,
@@ -187,8 +227,11 @@ function App() {
                   setErroAcao('')
                   setSucessoAcao('')
                 }}
-                onSubmit={cadastrarServico}
-                textoBotao="Cadastrar serviço"
+                onCancelarEdicao={cancelarEdicaoServico}
+                onSubmit={salvarServico}
+                textoBotao={
+                  idEditando === null ? 'Cadastrar serviço' : 'Salvar alterações'
+                }
                 valores={novoServico}
               />
             ) : (
@@ -229,6 +272,7 @@ function App() {
                         },
                       ]}
                       key={servico.id}
+                      onEditar={() => iniciarEdicaoServico(servico)}
                       titulo={servico.nome}
                     />
                   ))}

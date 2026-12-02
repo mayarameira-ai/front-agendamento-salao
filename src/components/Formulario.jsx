@@ -5,7 +5,9 @@ function Formulario({
   enviando = false,
   erro = '',
   mensagemSucesso = '',
+  modoEdicao = false,
   onChange,
+  onCancelarEdicao,
   onSubmit,
   textoBotao,
   valores,
@@ -48,13 +50,25 @@ function Formulario({
         </p>
       )}
 
-      <button
-        className="formulario__botao"
-        disabled={desabilitado || enviando}
-        type="submit"
-      >
-        {enviando ? 'Salvando...' : textoBotao}
-      </button>
+      <div className="formulario__acoes">
+        <button
+          className="formulario__botao"
+          disabled={desabilitado || enviando}
+          type="submit"
+        >
+          {enviando ? 'Salvando...' : textoBotao}
+        </button>
+        {modoEdicao && (
+          <button
+            className="formulario__botao formulario__botao--secundario"
+            disabled={desabilitado || enviando}
+            onClick={onCancelarEdicao}
+            type="button"
+          >
+            Cancelar edição
+          </button>
+        )}
+      </div>
     </form>
   )
 }

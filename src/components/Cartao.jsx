@@ -1,4 +1,4 @@
-function Cartao({ titulo, campos }) {
+function Cartao({ titulo, campos, onEditar }) {
   return (
     <article className="cartao">
       <h4 className="cartao__titulo">{titulo}</h4>
@@ -10,6 +10,17 @@ function Cartao({ titulo, campos }) {
           </div>
         ))}
       </dl>
+      {onEditar && (
+        <div className="cartao__acoes">
+          <button
+            className="cartao__botao"
+            onClick={onEditar}
+            type="button"
+          >
+            Editar
+          </button>
+        </div>
+      )}
     </article>
   )
 }
