@@ -132,6 +132,15 @@ function PaginaRecurso({
             {idEditando === null ? 'Novo registro' : `Editar ${recurso.singular}`}
           </h3>
         </header>
+        {recurso.id === 'agendamentos' &&
+          ['clientes', 'profissionais', 'servicos'].some(
+            (nome) => (contexto[nome] ?? []).length === 0,
+          ) && (
+            <p className="painel__estado" role="status">
+              Cadastre clientes, profissionais e serviços antes de criar um
+              agendamento.
+            </p>
+          )}
         <Formulario
           ariaLabel={
             idEditando === null

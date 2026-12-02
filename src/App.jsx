@@ -104,45 +104,16 @@ function App() {
           <p className="introducao__descricao">{recursoAtivo.descricao}</p>
         </section>
 
-        {abaAtiva === 'servicos' ? (
-          <PaginaRecurso
-            contexto={{ clientes, profissionais, servicos, agendamentos }}
-            erro={erro}
-            itens={listas[abaAtiva][0]}
-            onTentarNovamente={() => setTentativa((valor) => valor + 1)}
-            recurso={recursos[abaAtiva]}
-            setItens={listas[abaAtiva][1]}
-            carregando={carregando}
-          />
-        ) : (
-          <div className="grade-paineis">
-            <section className="painel" aria-labelledby="titulo-formulario">
-              <header className="painel__cabecalho">
-                <p className="painel__rotulo">Cadastro</p>
-                <h3 className="painel__titulo" id="titulo-formulario">
-                  Novo registro
-                </h3>
-              </header>
-              <div className="painel__estado" role="status">
-                <p>O formulário de {recursoAtivo.singular} será exibido aqui.</p>
-              </div>
-            </section>
-            <section className="painel" aria-labelledby="titulo-lista">
-              <header className="painel__cabecalho">
-                <p className="painel__rotulo">Registros</p>
-                <h3 className="painel__titulo" id="titulo-lista">
-                  {recursoAtivo.titulo} cadastrados
-                </h3>
-              </header>
-              <div className="painel__estado" role="status">
-                <p>
-                  A lista de {recursoAtivo.titulo.toLowerCase()} será exibida
-                  aqui.
-                </p>
-              </div>
-            </section>
-          </div>
-        )}
+        <PaginaRecurso
+          key={abaAtiva}
+          contexto={{ clientes, profissionais, servicos, agendamentos }}
+          erro={erro}
+          itens={listas[abaAtiva][0]}
+          onTentarNovamente={() => setTentativa((valor) => valor + 1)}
+          recurso={recursos[abaAtiva]}
+          setItens={listas[abaAtiva][1]}
+          carregando={carregando}
+        />
       </main>
     </>
   )
