@@ -17,6 +17,7 @@ function Formulario({
     <form
       aria-label={ariaLabel}
       className="formulario"
+      noValidate
       onSubmit={onSubmit}
     >
       <fieldset disabled={desabilitado || enviando}>

@@ -51,6 +51,13 @@ function PaginaRecurso({
     setMensagemSucesso('')
     setErroAcao('')
     setSucessoAcao('')
+    const erros = recurso.validar(valores)
+
+    if (Object.keys(erros).length > 0) {
+      setErrosPorCampo(erros)
+      return
+    }
+
     setEnviando(true)
 
     try {
