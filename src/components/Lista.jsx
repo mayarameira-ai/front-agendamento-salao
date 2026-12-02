@@ -2,6 +2,7 @@ function Lista({
   carregando,
   erro,
   itens,
+  mensagemCarregando = 'Carregando...',
   mensagemVazia,
   onTentarNovamente,
   children,
@@ -9,7 +10,7 @@ function Lista({
   if (carregando) {
     return (
       <p className="lista-mensagem" role="status" aria-live="polite">
-        Carregando serviços...
+        {mensagemCarregando}
       </p>
     )
   }

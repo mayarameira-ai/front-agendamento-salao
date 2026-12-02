@@ -141,6 +141,7 @@ describe('carga inicial do App', () => {
     }
     const servicoAtualizado = {
       ...servicoOriginal,
+      id: 99,
       nome: 'Corte atualizado',
       duracaoMinutos: 60,
       preco: 75,

@@ -6,7 +6,7 @@ describe('Lista', () => {
   it('exibe o estado de carregamento', () => {
     render(<Lista carregando erro="" itens={[]} mensagemVazia="Vazia" />)
 
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando serviços')
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando...')
   })
 
   it('exibe o erro e permite tentar novamente', () => {

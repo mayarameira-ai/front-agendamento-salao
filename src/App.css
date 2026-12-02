@@ -198,7 +198,8 @@
   font-weight: 600;
 }
 
-.formulario__campo input {
+.formulario__campo input,
+.formulario__campo select {
   background: #ffffff;
   border: 1px solid #d9c4bf;
   border-radius: 0.6rem;
@@ -209,12 +210,14 @@
   width: 100%;
 }
 
-.formulario__campo input:focus-visible {
+.formulario__campo input:focus-visible,
+.formulario__campo select:focus-visible {
   border-color: #8d3c4c;
   outline: 3px solid rgb(186 117 128 / 25%);
 }
 
-.formulario__campo input:disabled {
+.formulario__campo input:disabled,
+.formulario__campo select:disabled {
   background: #f7f1ef;
   cursor: not-allowed;
 }
@@ -228,6 +231,12 @@
 
 .formulario__erro {
   color: #8d2938;
+}
+
+.formulario__erro-campo {
+  color: #8d2938;
+  font-size: 0.85rem;
+  margin: 0;
 }
 
 .formulario__sucesso {
@@ -286,6 +295,17 @@
   font-size: 1rem;
   margin: 0 0 0.875rem;
   overflow-wrap: anywhere;
+}
+
+.cartao__selo {
+  background: #f7e9e6;
+  border-radius: 999px;
+  color: #763342;
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.75rem;
+  padding: 0.3rem 0.6rem;
 }
 
 .cartao__campos {
