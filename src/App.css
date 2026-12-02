@@ -192,6 +192,29 @@
   gap: 0.4rem;
 }
 
+.busca {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.busca label {
+  color: #4b383b;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.busca input {
+  background: #ffffff;
+  border: 1px solid #d9c4bf;
+  border-radius: 0.6rem;
+  color: #3d2527;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+}
+
 .formulario__campo label {
   color: #4b383b;
   font-size: 0.9rem;

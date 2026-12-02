@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { apiDelete, apiPost, apiPut } from '../api.js'
+import { filtrarAgendamentos, filtrarPorTermo } from '../utils/busca.js'
+import Busca from './Busca.jsx'
 import Cartao from './Cartao.jsx'
 import Formulario from './Formulario.jsx'
 import Lista from './Lista.jsx'
@@ -22,6 +24,7 @@ function PaginaRecurso({
   const [erroAcao, setErroAcao] = useState('')
   const [sucessoAcao, setSucessoAcao] = useState('')
   const [excluindoId, setExcluindoId] = useState(null)
+  const [termoBusca, setTermoBusca] = useState('')
 
   function iniciarEdicao(item) {
     setIdEditando(item.id)
@@ -122,6 +125,10 @@ function PaginaRecurso({
         ? campo.opcoes(contexto)
         : campo.opcoes,
   }))
+  const itensFiltrados =
+    recurso.id === 'agendamentos'
+      ? filtrarAgendamentos(itens, termoBusca, contexto)
+      : filtrarPorTermo(itens, termoBusca, recurso.camposBusca)
 
   return (
     <div className="grade-paineis">
@@ -195,6 +202,15 @@ function PaginaRecurso({
             {sucessoAcao}
           </p>
         )}
+        <Busca valor={termoBusca} onChange={setTermoBusca} />
+        {!carregando &&
+          !erro &&
+          itens.length > 0 &&
+          itensFiltrados.length === 0 && (
+            <p className="lista-mensagem" role="status">
+              Nenhum resultado para «{termoBusca.trim()}»
+            </p>
+          )}
         <Lista
           carregando={carregando}
           erro={erro}
@@ -204,7 +220,7 @@ function PaginaRecurso({
           onTentarNovamente={onTentarNovamente}
         >
           <div className="lista-cartoes">
-            {itens.map((item) => {
+            {itensFiltrados.map((item) => {
               const cartao = recurso.paraCartao(item, contexto)
 
               return (

@@ -196,7 +196,7 @@ export const recursos = {
         obrigatorio: true,
       },
     ],
-    camposBusca: ['clienteId', 'profissionalId', 'servicoId'],
+    camposBusca: [],
     validar: validarAgendamento,
     valoresIniciais: () => ({
       clienteId: '',
