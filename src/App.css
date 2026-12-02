@@ -157,117 +157,6 @@
   max-width: 25rem;
 }
 
-.formulario {
-  display: grid;
-  gap: 1rem;
-}
-
-.formulario__acoes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-.formulario fieldset {
-  border: 0;
-  display: grid;
-  gap: 0.9rem;
-  margin: 0;
-  min-width: 0;
-  padding: 0;
-}
-
-.visualmente-oculto {
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  height: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 1px;
-}
-
-.formulario__campo {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.formulario__campo label {
-  color: #4b383b;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.formulario__campo input {
-  background: #ffffff;
-  border: 1px solid #d9c4bf;
-  border-radius: 0.6rem;
-  color: #3d2527;
-  font: inherit;
-  min-height: 2.75rem;
-  padding: 0.6rem 0.75rem;
-  width: 100%;
-}
-
-.formulario__campo input:focus-visible {
-  border-color: #8d3c4c;
-  outline: 3px solid rgb(186 117 128 / 25%);
-}
-
-.formulario__campo input:disabled {
-  background: #f7f1ef;
-  cursor: not-allowed;
-}
-
-.formulario__erro,
-.formulario__sucesso {
-  font-size: 0.9rem;
-  font-weight: 600;
-  margin: 0;
-}
-
-.formulario__erro {
-  color: #8d2938;
-}
-
-.formulario__sucesso {
-  color: #28683c;
-}
-
-.formulario__botao {
-  background: #8d3c4c;
-  border: 0;
-  border-radius: 0.6rem;
-  color: #ffffff;
-  cursor: pointer;
-  font-weight: 700;
-  min-height: 2.75rem;
-  padding: 0.65rem 1rem;
-}
-
-.formulario__botao:hover:not(:disabled) {
-  background: #71303d;
-}
-
-.formulario__botao:focus-visible {
-  outline: 3px solid #ba7580;
-  outline-offset: 2px;
-}
-
-.formulario__botao:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
-.formulario__botao--secundario {
-  background: #f7e9e6;
-  color: #763342;
-}
-
-.formulario__botao--secundario:hover:not(:disabled) {
-  background: #ecd4cf;
-}
-
 .lista-cartoes {
   display: grid;
   gap: 0.875rem;
@@ -324,7 +213,7 @@
   padding: 0.55rem 0.8rem;
 }
 
-.cartao__botao:hover {
+.cartao__botao:hover:not(:disabled) {
   background: #f7e9e6;
 }
 
@@ -333,9 +222,28 @@
   outline-offset: 2px;
 }
 
+.cartao__botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
 .lista-mensagem {
   color: #78676a;
   margin: 0;
+}
+
+.acao-mensagem {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin: 0 0 0.875rem;
+}
+
+.acao-erro {
+  color: #8d2938;
+}
+
+.acao-sucesso {
+  color: #28683c;
 }
 
 .lista-erro {

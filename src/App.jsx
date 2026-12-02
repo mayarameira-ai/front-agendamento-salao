@@ -1,42 +1,10 @@
 import { useEffect, useState } from 'react'
-import { apiGet, apiPost, apiPut } from './api.js'
+import { apiDelete, apiGet } from './api.js'
 import './App.css'
 import Cartao from './components/Cartao.jsx'
 import Cabecalho, { abasRecursos } from './components/Cabecalho.jsx'
-import Formulario from './components/Formulario.jsx'
 import Lista from './components/Lista.jsx'
 import { formatarDuracao, formatarPreco } from './utils/formatar.js'
-
-const camposServico = [
-  {
-    nome: 'nome',
-    rotulo: 'Nome do serviço',
-    tipo: 'text',
-    obrigatorio: true,
-  },
-  {
-    nome: 'duracaoMinutos',
-    rotulo: 'Duração (minutos)',
-    tipo: 'number',
-    obrigatorio: true,
-    min: '1',
-    step: '1',
-  },
-  {
-    nome: 'preco',
-    rotulo: 'Preço (R$)',
-    tipo: 'number',
-    obrigatorio: true,
-    min: '0',
-    step: '0.01',
-  },
-]
-
-const servicoVazio = {
-  nome: '',
-  duracaoMinutos: '',
-  preco: '',
-}
 
 function extrairLista(resposta, recurso) {
   const itens = Array.isArray(resposta) ? resposta : resposta?.data
@@ -57,11 +25,9 @@ function App() {
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState('')
   const [tentativa, setTentativa] = useState(0)
-  const [novoServico, setNovoServico] = useState(servicoVazio)
-  const [idEditando, setIdEditando] = useState(null)
-  const [enviando, setEnviando] = useState(false)
   const [erroAcao, setErroAcao] = useState('')
   const [sucessoAcao, setSucessoAcao] = useState('')
+  const [excluindoId, setExcluindoId] = useState(null)
   const recursoAtivo = abasRecursos.find((aba) => aba.id === abaAtiva)
 
   useEffect(() => {
@@ -124,65 +90,29 @@ function App() {
     return () => controller.abort()
   }, [tentativa])
 
-  function iniciarEdicaoServico(servico) {
-    setIdEditando(servico.id)
-    setNovoServico({
-      nome: servico.nome ?? '',
-      duracaoMinutos: String(servico.duracaoMinutos ?? ''),
-      preco: String(servico.preco ?? ''),
-    })
-    setErroAcao('')
-    setSucessoAcao('')
-  }
+  async function excluirServico(servico) {
+    if (!window.confirm(`Deseja excluir o serviço "${servico.nome}"?`)) {
+      return
+    }
 
-  function cancelarEdicaoServico() {
-    setIdEditando(null)
-    setNovoServico({ ...servicoVazio })
     setErroAcao('')
     setSucessoAcao('')
-  }
-
-  async function salvarServico(event) {
-    event.preventDefault()
-    setErroAcao('')
-    setSucessoAcao('')
-    setEnviando(true)
+    setExcluindoId(servico.id)
 
     try {
-      const dadosServico = {
-        nome: novoServico.nome.trim(),
-        duracaoMinutos: Number(novoServico.duracaoMinutos),
-        preco: Number(novoServico.preco),
-      }
-
-      if (idEditando === null) {
-        const criado = await apiPost('/servicos', dadosServico)
-        setServicos((itensAtuais) => [...itensAtuais, criado])
-        setSucessoAcao('Serviço cadastrado com sucesso.')
-      } else {
-        const atualizado = await apiPut(
-          `/servicos/${idEditando}`,
-          dadosServico,
-        )
-        setServicos((itensAtuais) =>
-          itensAtuais.map((servico) =>
-            servico.id === atualizado.id ? atualizado : servico,
-          ),
-        )
-        setSucessoAcao('Serviço atualizado com sucesso.')
-      }
-
-      setErro('')
-      setNovoServico({ ...servicoVazio })
-      setIdEditando(null)
-    } catch (erroCadastro) {
+      await apiDelete(`/servicos/${servico.id}`)
+      setServicos((itensAtuais) =>
+        itensAtuais.filter((item) => item.id !== servico.id),
+      )
+      setSucessoAcao('Serviço excluído com sucesso.')
+    } catch (erroExclusao) {
       setErroAcao(
-        erroCadastro instanceof Error
-          ? erroCadastro.message
-          : 'Não foi possível cadastrar o serviço.',
+        erroExclusao instanceof Error
+          ? erroExclusao.message
+          : 'Não foi possível excluir o serviço.',
       )
     } finally {
-      setEnviando(false)
+      setExcluindoId(null)
     }
   }
 
@@ -203,44 +133,12 @@ function App() {
             <header className="painel__cabecalho">
               <p className="painel__rotulo">Cadastro</p>
               <h3 className="painel__titulo" id="titulo-formulario">
-                {idEditando === null ? 'Novo registro' : 'Editar serviço'}
+                Novo registro
               </h3>
             </header>
-            {abaAtiva === 'servicos' ? (
-              <Formulario
-                ariaLabel={
-                  idEditando === null
-                    ? 'Cadastro de serviço'
-                    : 'Edição de serviço'
-                }
-                campos={camposServico}
-                desabilitado={carregando}
-                enviando={enviando}
-                erro={erroAcao}
-                mensagemSucesso={sucessoAcao}
-                modoEdicao={idEditando !== null}
-                onChange={(campo, valor) => {
-                  setNovoServico((valoresAtuais) => ({
-                    ...valoresAtuais,
-                    [campo]: valor,
-                  }))
-                  setErroAcao('')
-                  setSucessoAcao('')
-                }}
-                onCancelarEdicao={cancelarEdicaoServico}
-                onSubmit={salvarServico}
-                textoBotao={
-                  idEditando === null ? 'Cadastrar serviço' : 'Salvar alterações'
-                }
-                valores={novoServico}
-              />
-            ) : (
-              <div className="painel__estado" role="status">
-                <p>
-                  O formulário de {recursoAtivo.singular} será exibido aqui.
-                </p>
-              </div>
-            )}
+            <div className="painel__estado" role="status">
+              <p>O formulário de {recursoAtivo.singular} será exibido aqui.</p>
+            </div>
           </section>
 
           <section className="painel" aria-labelledby="titulo-lista">
@@ -251,33 +149,46 @@ function App() {
               </h3>
             </header>
             {abaAtiva === 'servicos' ? (
-              <Lista
-                carregando={carregando}
-                erro={erro}
-                itens={servicos}
-                mensagemVazia="Nenhum serviço cadastrado ainda."
-                onTentarNovamente={() => setTentativa((valor) => valor + 1)}
-              >
-                <div className="lista-cartoes">
-                  {servicos.map((servico) => (
-                    <Cartao
-                      campos={[
-                        {
-                          rotulo: 'Duração',
-                          valor: formatarDuracao(servico.duracaoMinutos),
-                        },
-                        {
-                          rotulo: 'Preço',
-                          valor: formatarPreco(servico.preco),
-                        },
-                      ]}
-                      key={servico.id}
-                      onEditar={() => iniciarEdicaoServico(servico)}
-                      titulo={servico.nome}
-                    />
-                  ))}
-                </div>
-              </Lista>
+              <>
+                {erroAcao && (
+                  <p className="acao-mensagem acao-erro" role="alert">
+                    {erroAcao}
+                  </p>
+                )}
+                {sucessoAcao && (
+                  <p className="acao-mensagem acao-sucesso" role="status">
+                    {sucessoAcao}
+                  </p>
+                )}
+                <Lista
+                  carregando={carregando}
+                  erro={erro}
+                  itens={servicos}
+                  mensagemVazia="Nenhum serviço cadastrado ainda."
+                  onTentarNovamente={() => setTentativa((valor) => valor + 1)}
+                >
+                  <div className="lista-cartoes">
+                    {servicos.map((servico) => (
+                      <Cartao
+                        campos={[
+                          {
+                            rotulo: 'Duração',
+                            valor: formatarDuracao(servico.duracaoMinutos),
+                          },
+                          {
+                            rotulo: 'Preço',
+                            valor: formatarPreco(servico.preco),
+                          },
+                        ]}
+                        desabilitado={excluindoId !== null}
+                        key={servico.id}
+                        onExcluir={() => excluirServico(servico)}
+                        titulo={servico.nome}
+                      />
+                    ))}
+                  </div>
+                </Lista>
+              </>
             ) : (
               <div className="painel__estado" role="status">
                 <p>

@@ -1,4 +1,4 @@
-function Cartao({ titulo, campos, onEditar }) {
+function Cartao({ titulo, campos, onExcluir, desabilitado = false }) {
   return (
     <article className="cartao">
       <h4 className="cartao__titulo">{titulo}</h4>
@@ -10,14 +10,15 @@ function Cartao({ titulo, campos, onEditar }) {
           </div>
         ))}
       </dl>
-      {onEditar && (
+      {onExcluir && (
         <div className="cartao__acoes">
           <button
             className="cartao__botao"
-            onClick={onEditar}
+            disabled={desabilitado}
+            onClick={onExcluir}
             type="button"
           >
-            Editar
+            {desabilitado ? 'Excluindo...' : 'Excluir'}
           </button>
         </div>
       )}
