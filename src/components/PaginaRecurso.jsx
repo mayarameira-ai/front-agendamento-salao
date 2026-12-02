@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { apiDelete, apiPost, apiPut } from '../api.js'
+import { apiDelete, apiPatch, apiPost, apiPut } from '../api.js'
 import { filtrarAgendamentos, filtrarPorTermo } from '../utils/busca.js'
 import Busca from './Busca.jsx'
 import Cartao from './Cartao.jsx'
@@ -24,6 +24,7 @@ function PaginaRecurso({
   const [erroAcao, setErroAcao] = useState('')
   const [sucessoAcao, setSucessoAcao] = useState('')
   const [excluindoId, setExcluindoId] = useState(null)
+  const [cancelandoId, setCancelandoId] = useState(null)
   const [termoBusca, setTermoBusca] = useState('')
 
   function iniciarEdicao(item) {
@@ -102,6 +103,33 @@ function PaginaRecurso({
   async function excluir(item) {
     if (!window.confirm(recurso.confirmarExclusao(item))) {
       return
+    }
+
+    async function cancelar(item) {
+      setErroAcao('')
+      setSucessoAcao('')
+      setCancelandoId(item.id)
+
+      try {
+        const atualizado = await apiPatch(
+          `${recurso.rota}/${item.id}/cancelar`,
+          {},
+        )
+        setItens((itensAtuais) =>
+          itensAtuais.map((itemAtual) =>
+            itemAtual.id === item.id ? atualizado : itemAtual,
+          ),
+        )
+        setSucessoAcao('Agendamento cancelado com sucesso.')
+      } catch (erroCancelamento) {
+        setErroAcao(
+          erroCancelamento instanceof Error
+            ? erroCancelamento.message
+            : 'Não foi possível cancelar o agendamento.',
+        )
+      } finally {
+        setCancelandoId(null)
+      }
     }
 
     setErroAcao('')
@@ -229,12 +257,26 @@ function PaginaRecurso({
           <div className="lista-cartoes">
             {itensFiltrados.map((item) => {
               const cartao = recurso.paraCartao(item, contexto)
+              const acoesExtras =
+                recurso.id === 'agendamentos' && item.status === 'agendado'
+                  ? [
+                      {
+                        rotulo: 'Cancelar',
+                        onClick: () => cancelar(item),
+                        carregando: cancelandoId === item.id,
+                      },
+                    ]
+                  : cartao.acoesExtras
 
               return (
                 <Cartao
-                  acoesExtras={cartao.acoesExtras}
+                  acoesExtras={acoesExtras}
                   campos={cartao.campos}
-                  desabilitado={enviando || excluindoId !== null}
+                  desabilitado={
+                    enviando ||
+                    excluindoId !== null ||
+                    cancelandoId !== null
+                  }
                   excluindo={excluindoId === item.id}
                   key={item.id}
                   onEditar={() => iniciarEdicao(item)}

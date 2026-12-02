@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { apiDelete, apiGet, apiPost, apiPut } from './api.js'
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from './api.js'
 import App from './App.jsx'
 
 vi.mock('./api.js', () => ({
   apiDelete: vi.fn(),
   apiGet: vi.fn(),
+  apiPatch: vi.fn(),
   apiPost: vi.fn(),
   apiPut: vi.fn(),
 }))
@@ -13,6 +14,7 @@ vi.mock('./api.js', () => ({
 describe('carga inicial do App', () => {
   beforeEach(() => {
     apiGet.mockReset()
+    apiPatch.mockReset()
     apiDelete.mockReset()
     apiPost.mockReset()
     apiPut.mockReset()
